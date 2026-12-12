@@ -2,52 +2,53 @@
   <title>roy-plugins</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#16213a"/>
-      <stop offset="1" stop-color="#0b1120"/>
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#0a0f1c"/>
     </linearGradient>
-    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7dd3fc"/>
-      <stop offset="1" stop-color="#6366f1"/>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe3ee"/>
     </linearGradient>
   </defs>
 
   <!-- full-bleed background: let the platform apply its own mask -->
   <rect width="512" height="512" fill="url(#bg)"/>
 
-  <g transform="translate(256 256) scale(1.12) translate(-256 -248)">
+  <!-- shield -->
+  <path fill="url(#shield)" stroke="#93c5fd" stroke-width="10" stroke-linejoin="round"
+        d="M256 52 L428 110 V246 C428 352 356 426 256 466 C156 426 84 352 84 246 V110 Z"/>
+
   <!-- prongs -->
-  <g fill="#e8eefc">
-    <rect x="116" y="112" width="10" height="34" rx="5"/>
-    <rect x="146" y="112" width="10" height="34" rx="5"/>
-    <rect x="240" y="72" width="12" height="38" rx="6"/>
-    <rect x="260" y="72" width="12" height="38" rx="6"/>
-    <rect x="356" y="112" width="10" height="34" rx="5"/>
-    <rect x="386" y="112" width="10" height="34" rx="5"/>
+  <g fill="#94a3b8">
+    <rect x="160" y="162" width="7" height="22" rx="3.5"/>
+    <rect x="177" y="162" width="7" height="22" rx="3.5"/>
+    <rect x="245" y="140" width="8" height="24" rx="4"/>
+    <rect x="259" y="140" width="8" height="24" rx="4"/>
+    <rect x="328" y="162" width="7" height="22" rx="3.5"/>
+    <rect x="345" y="162" width="7" height="22" rx="3.5"/>
   </g>
 
   <!-- crown body -->
-  <path fill="url(#crown)" d="M108 372 L120 176 L196 262 L256 150 L316 262 L392 176 L404 372 Z"/>
+  <path fill="url(#silver)" d="M154 334 L160 210 L212 266 L256 196 L300 266 L352 210 L358 334 Z"/>
 
-  <!-- plug heads on each tip -->
-  <g fill="#a78bfa">
-    <rect x="104" y="140" width="64" height="46" rx="10"/>
-    <rect x="224" y="104" width="64" height="52" rx="11"/>
-    <rect x="344" y="140" width="64" height="46" rx="10"/>
+  <!-- plug heads -->
+  <g fill="#e2e8f0" stroke="#1e3a8a" stroke-width="5">
+    <rect x="152" y="180" width="40" height="30" rx="8"/>
+    <rect x="234" y="160" width="44" height="34" rx="9"/>
+    <rect x="320" y="180" width="40" height="30" rx="8"/>
   </g>
 
   <!-- band -->
-  <rect x="96" y="372" width="320" height="52" rx="12" fill="#4338ca"/>
-  <g fill="#7dd3fc">
-    <circle cx="168" cy="398" r="9"/>
-    <circle cx="256" cy="398" r="9"/>
-    <circle cx="344" cy="398" r="9"/>
-  </g>
+  <rect x="146" y="334" width="220" height="38" rx="9" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="5"/>
 
   <!-- R -->
-  <g fill="none" stroke="#0f1830" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M226 252 V350"/>
-    <path d="M226 252 H266 a26 26 0 0 1 0 52 H226"/>
-    <path d="M262 304 L292 350"/>
-  </g>
+  <g fill="none" stroke="#1e3a8a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M237 250 V318"/>
+    <path d="M237 250 H263 a18 18 0 0 1 0 36 H237"/>
+    <path d="M259 286 L281 318"/>
   </g>
 </svg>
