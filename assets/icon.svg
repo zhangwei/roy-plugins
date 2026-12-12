@@ -5,9 +5,9 @@
       <stop offset="0" stop-color="#16213a"/>
       <stop offset="1" stop-color="#0b1120"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f6d27a"/>
-      <stop offset="1" stop-color="#d9a43c"/>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#6366f1"/>
     </linearGradient>
   </defs>
 
@@ -26,18 +26,18 @@
   </g>
 
   <!-- crown body -->
-  <path fill="url(#gold)" d="M108 372 L120 176 L196 262 L256 150 L316 262 L392 176 L404 372 Z"/>
+  <path fill="url(#crown)" d="M108 372 L120 176 L196 262 L256 150 L316 262 L392 176 L404 372 Z"/>
 
   <!-- plug heads on each tip -->
-  <g fill="#4f7cff">
+  <g fill="#a78bfa">
     <rect x="104" y="140" width="64" height="46" rx="10"/>
     <rect x="224" y="104" width="64" height="52" rx="11"/>
     <rect x="344" y="140" width="64" height="46" rx="10"/>
   </g>
 
   <!-- band -->
-  <rect x="96" y="372" width="320" height="52" rx="12" fill="#c08a2a"/>
-  <g fill="#5ee0ff">
+  <rect x="96" y="372" width="320" height="52" rx="12" fill="#4338ca"/>
+  <g fill="#7dd3fc">
     <circle cx="168" cy="398" r="9"/>
     <circle cx="256" cy="398" r="9"/>
     <circle cx="344" cy="398" r="9"/>
