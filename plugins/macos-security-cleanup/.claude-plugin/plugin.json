@@ -1,6 +1,7 @@
 {
   "name": "macos-security-cleanup",
-  "version": "0.1.4",
+  "displayName": "macOS Security Cleanup",
+  "version": "0.1.5",
   "description": "Round-by-round macOS cleanup and security audit: background items, launchd jobs, privacy permissions, root certificates, firewall, open ports and uninstalled-app leftovers, with fish-compatible commands.",
   "author": {
     "name": "Roy"
