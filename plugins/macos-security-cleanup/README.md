@@ -24,6 +24,10 @@ Say "clean up my Mac" or "check Mac security" (or 「清理一下 Mac」「检�
 - Steps that need System Settings or Keychain Access are called out for you to do by hand.
 - Never prints secrets: credential files are only checked for existence, never opened. 只检查凭据文件是否存在，不读取内容。
 
+## Privacy / 隐私
+
+The plugin collects and sends nothing. See [Privacy](PRIVACY.md) for what the audit reads. 插件不收集、不发送任何数据，详见 [Privacy](PRIVACY.md)。
+
 ## License
 
 MIT
