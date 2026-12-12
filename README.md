@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" alt="roy-plugins" width="96" align="right">
+
 # roy-plugins
 
 Claude plugin marketplace.
