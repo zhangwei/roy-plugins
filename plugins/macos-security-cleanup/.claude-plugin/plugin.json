@@ -14,5 +14,6 @@
     "firewall",
     "fish"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
 }
