@@ -21,6 +21,7 @@ Run this audit in rounds. In each round, give the user one block of commands to 
   ```
   If the app is still installed, keep its updater or helper.
 - **Never run a bulk delete script before checking its dry-run output.** If the dry run flags system paths such as `/usr/sbin/cupsd` as missing, the parsing is wrong.
+- **Never print secrets.** Check only whether credential files exist. Never `cat` them, print environment variables, or read keychain items or passwords. If a credential file exists, name it and let the user open it.
 - Tell the user about anything that needs a person in front of the Mac, such as System Settings toggles or Keychain Access, rather than looking for a workaround.
 
 ## Round 1 — launchd plists & loaded jobs
@@ -118,7 +119,7 @@ fdesetup status; csrutil status; spctl --status
 /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
 /usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode
 sudo systemsetup -getremotelogin
-cat ~/.ssh/authorized_keys 2>/dev/null | awk '{print $1, $NF}'
+ssh-keygen -lf ~/.ssh/authorized_keys 2>/dev/null
 sudo lsof -nP -iTCP -sTCP:LISTEN | grep -v -e "127.0.0.1" -e "\[::1\]"
 ```
 
@@ -156,10 +157,12 @@ Entries listed by bundle ID, such as `com.jetbrains.*`, cannot be removed by pat
 du -sh ~/Library/Application\ Support/* 2>/dev/null | sort -rh | head -20
 du -sh ~/Library/Containers/* 2>/dev/null | sort -rh | head -15
 du -sh ~/.* 2>/dev/null | sort -rh | head -20
-ls -la ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-credentials 2>&1 | grep -v "No such"
+for f in ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-credentials
+    test -e $f; and echo "exists: $f"
+end
 ```
 
-How to read the output: compare the directories against the installed apps. Caches that are safe to clear include `npm cache clean --force`, `~/.cache` and `~/Library/Caches`. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
+How to read the output: compare the directories against the installed apps. The `exists:` lines are files that may hold tokens in plain text. Report only that they exist and do not open them. Suggest a keychain-backed helper instead, such as `git config --global credential.helper osxkeychain` for Git. Caches that are safe to clear include `npm cache clean --force`, `~/.cache` and `~/Library/Caches`. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
 
 ## Wrap-up
 

@@ -22,6 +22,7 @@ Say "clean up my Mac" or "check Mac security" (or 「清理一下 Mac」「检�
 - Move files to the Desktop instead of deleting them; delete after a few days. 不直接删除，先移到桌面。
 - Always dry-run before any bulk change. 批量操作前先只列出、不删除。
 - Steps that need System Settings or Keychain Access are called out for you to do by hand.
+- Never prints secrets: credential files are only checked for existence, never opened. 只检查凭据文件是否存在，不读取内容。
 
 ## License
 
