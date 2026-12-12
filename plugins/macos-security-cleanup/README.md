@@ -26,7 +26,7 @@ Say "clean up my Mac" or "check Mac security" (or 「清理一下 Mac」「检�
 
 ## Privacy / 隐私
 
-The plugin collects and sends nothing. See [Privacy](PRIVACY.md) for what the audit reads. 插件不收集、不发送任何数据，详见 [Privacy](PRIVACY.md)。
+The plugin collects and sends nothing. See [Privacy](https://github.com/zhangwei/roy-plugins/blob/main/plugins/macos-security-cleanup/PRIVACY.md) for what the audit reads. 插件不收集、不发送任何数据，详见 [Privacy](https://github.com/zhangwei/roy-plugins/blob/main/plugins/macos-security-cleanup/PRIVACY.md)。
 
 ## Disclaimer / 免责声明
 
