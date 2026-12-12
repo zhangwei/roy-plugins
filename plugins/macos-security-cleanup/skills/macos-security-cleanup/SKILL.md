@@ -10,6 +10,8 @@ Run this audit in rounds. In each round, give the user one block of commands to 
 ## Ground rules
 
 - **Don't run the commands yourself.** Give each round's commands to the user to paste into their own terminal, even if you have a shell tool. Never run `sudo` or system-changing commands, and never try to get around a permission prompt.
+- **Check whether the Mac is managed before suggesting any change.** Run `sudo profiles status -type enrollment` first. If MDM enrollment is `Yes`, or Round 2 lists configuration profiles, the Mac is managed by an employer or school: keep anything from the MDM agent, endpoint security or VPN software, and send the user to their IT team instead of changing it.
+- **One change at a time, read-only first.** Before each command that changes the system, run a read-only check, say what the command changes, and give the command that undoes it. Never touch `com.apple.*` items or anything under `/System`.
 - **The user's shell is fish.** Write commands for fish:
   - If any wildcard in a fish command matches nothing, fish aborts the whole command. That includes `ls a* b*` when only one of the patterns matches. Use `ls <dir> | grep -i <pattern>` instead of globs that might not match.
   - fish globs have no `[a-z]` character classes. Use `~/.*` instead.
@@ -41,18 +43,18 @@ How to read the output:
 - `*.ShipIt` entries with PID `-` are Electron updaters that only run during an update. They are harmless.
 - Keystone plists of 181 bytes, from Google or Chromium forks, are stubs that disable the legacy Keystone updater. Ignore them.
 - A status of `-15` on a running job means it was SIGTERMed at some point. Ignore it if the job has a PID now.
-- A pile of versioned stale labels (`<prefix>.vNN`) can be cleared with:
+- A pile of versioned stale labels (`<prefix>.vNN`) can be cleared. List them first and check that every line belongs to that app:
   ```fish
-  launchctl list | awk '/<prefix>/ {print $3}' | xargs -n1 launchctl remove
+  launchctl list | awk '/<prefix>/ {print $3}'
   ```
-  Without a plist file behind them, they would also go away on reboot.
+  If the list is right, run the same pipeline with `| xargs -n1 launchctl remove` added. Without a plist file behind them, they would also go away on reboot, so a reboot is the safer choice when in doubt.
 - `print-disabled` only lists override records. They stay after an app is uninstalled. `enabled` there does not mean the job is running. Never treat this list as a cleanup list.
 - To inspect an unknown job, extract only the keys you need: `plutil -extract ProgramArguments.0 raw -o - <plist> 2>/dev/null | string match -v '*No value at that key path*'; or plutil -extract Program raw -o - <plist>` for the executable (some plists have only `Program`; plutil prints this error on stdout, hence the filter), `plutil -extract RunAtLoad raw -o - <plist>`, and `plutil -extract KeepAlive json -o - <plist>` (`KeepAlive` is often a dictionary, which `raw` reduces to its key names). `No value at that key path` means the key isn't set, not that the job is broken; most plists have no `RunAtLoad`. Don't print the whole plist or every argument, because `EnvironmentVariables` and arguments such as `--token` can hold secrets. If you need the arguments, ask the user to replace token-like values with `<redacted>` before pasting. Find the binary with `ps -p <pid> -o comm=` or `pgrep -l <name>`, which print the executable without its arguments.
-- Two daemons from the same app sharing one socket point to a stale process. Compare `ps -o pid,ppid,lstart -p A,B` and kill the older one.
+- Two daemons from the same app sharing one socket point to a stale process. Compare `ps -o pid,ppid,lstart -p A,B`. Quitting and reopening the app, or a reboot, usually clears it. Only if that fails, stop the older one with `kill <pid>` (never `kill -9`).
 
 How to stop a job:
 
-- `launchctl bootout gui/(id -u) <plist>` stops a user agent. `sudo launchctl bootout system <plist>` stops a daemon. Both last only until the next reboot or login. To make it permanent, also move the plist out of its folder.
+- `launchctl bootout gui/(id -u) <plist>` stops a user agent. `sudo launchctl bootout system <plist>` stops a daemon. Both last only until the next reboot or login. To make it permanent, also move the plist out of its folder. Record each label and plist path, so the wrap-up can list how to restore them.
 - `Boot-out failed: 5: Input/output error` means the job was already booted out. Ignore it.
 - To restore a job: `sudo launchctl bootstrap system <plist>`, or `launchctl bootstrap gui/(id -u) <plist>` for a user agent.
 - For MacPorts symlinks (shown with `@`), use `sudo port unload <port>`. This disables the job but leaves the symlink in place. Check with `sudo launchctl print-disabled system | grep <label>`. The symlink may be removed after that, because the original stays under `/opt/local/etc`.
@@ -102,7 +104,7 @@ How to read the output:
 Removing a permission:
 
 - `sudo tccutil reset <Service> <bundle.id>` works only while the app is still installed. For an uninstalled app it fails with `OSStatus -10814`, and the app no longer appears in System Settings either.
-- Leftover permissions for uninstalled apps are bound to that app's code signature, so they are low risk. Leave them, or wipe the whole service with `sudo tccutil reset Accessibility` (or `SystemPolicyAllFiles`) and let the apps still in use ask again.
+- Leftover permissions for uninstalled apps are bound to that app's code signature, so they are low risk. Leave them. Resetting a whole service with `sudo tccutil reset Accessibility` (or `SystemPolicyAllFiles`) removes the permission from every app, including ones the user relies on, so suggest it only if the user asks and has the list of apps to grant again.
 - Permissions granted to a path, such as an interpreter, can only be removed in System Settings → Privacy & Security, with the − button.
 - PostEvent has no page in System Settings. Leave its leftover permissions.
 - Never edit the system TCC.db directly. SIP protects it, and editing it can desync tccd.
@@ -126,11 +128,11 @@ sudo lsof -nP -iTCP -sTCP:LISTEN | grep -v -e "127.0.0.1" -e "\[::1\]"
 
 How to read the output:
 
-- **DNS:** a `127.0.0.1` nameserver is fine if it is scoped to a domain resolver. Check with `scutil --dns | grep -B4 127.0.0.1` (a container runtime may use it for its own `.local` domain). It is a leftover only if it is the default resolver and nothing listens on port 53 (`sudo lsof -nP -iUDP:53`). Reset it with `sudo networksetup -setdnsservers <Service> Empty`. `100.100.100.100` is Tailscale MagicDNS.
-- **Certificates:** in `dump-trust-settings`, a certificate with `Number of trust settings : 0` is trusted as a root for **all purposes**. Treat custom roots (self-signed CAs, k3s CAs, old mkcert CAs from other usernames) as removal candidates. Back each one up first with `security find-certificate -c "<name>" -p /Library/Keychains/System.keychain > ~/Desktop/<name>.pem`, then delete it in Keychain Access. After deleting an mkcert CA, run `mkcert -install` again if it is still needed. Legitimate commercial roots can stay.
+- **DNS:** a `127.0.0.1` nameserver is fine if it is scoped to a domain resolver. Check with `scutil --dns | grep -B4 127.0.0.1` (a container runtime may use it for its own `.local` domain). It is a leftover only if it is the default resolver and nothing listens on port 53 (`sudo lsof -nP -iUDP:53`). Record the current value with `networksetup -getdnsservers <Service>` first, then reset it with `sudo networksetup -setdnsservers <Service> Empty`. To undo, set the recorded servers again. `100.100.100.100` is Tailscale MagicDNS.
+- **Certificates:** in `dump-trust-settings`, a certificate with `Number of trust settings : 0` is trusted as a root for **all purposes**. Treat custom roots (self-signed CAs, k3s CAs, old mkcert CAs from other usernames) as removal candidates, except roots installed by a configuration profile, which belong to IT. Back each one up first with `security find-certificate -c "<name>" -p /Library/Keychains/System.keychain > ~/Desktop/<name>.pem`, then delete it in Keychain Access. After deleting an mkcert CA, run `mkcert -install` again if it is still needed. Legitimate commercial roots can stay.
 - **FileVault off** is the most important finding. Explain the two choices: an iCloud-based unlock, or a recovery key kept in a password manager. Defer to any company policy.
 - **Listening ports:**
-  - Flag dev services bound to `*`, such as a container Postgres on 5432. Fix them by binding to `127.0.0.1`, or with `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --blockapp <App.app>`, which keeps localhost access working.
+  - Flag dev services bound to `*`, such as a container Postgres on 5432. Fix them by binding to `127.0.0.1`, or with `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --blockapp <App.app>`, which keeps localhost access working. Undo it with `--unblockapp <App.app>`.
   - `remoted`, `rapportd` and `sharingd` are Apple Continuity services.
   - mDNSResponder on `*:53` together with an InternetSharing process usually means a VM's shared NAT.
   - Alfred on a high port is Alfred Remote. Turn it off in Alfred's settings if unused.
@@ -148,7 +150,7 @@ for p in (/usr/libexec/ApplicationFirewall/socketfilterfw --listapps | string re
 end
 ```
 
-If the dry-run list looks right, run the same loop with `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --remove "$p"` in place of `echo`. Paths containing old version numbers belong to apps that have since updated. They are safe to remove, and the app will ask again if it needs incoming connections.
+If the dry-run list looks right, save the current list first with `/usr/libexec/ApplicationFirewall/socketfilterfw --listapps > ~/Desktop/firewall-apps-before.txt`, then run the same loop with `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --remove "$p"` in place of `echo`. Paths containing old version numbers belong to apps that have since updated. They are safe to remove, and the app will ask again if it needs incoming connections.
 
 Entries listed by bundle ID, such as `com.jetbrains.*`, cannot be removed by path. Check them with `mdfind`, then remove them in System Settings → Network → Firewall → Options. Turn on stealth mode with `sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on`.
 
@@ -165,14 +167,15 @@ for f in ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-crede
 end
 ```
 
-How to read the output: compare the directories against the installed apps. Each listed file may hold tokens in plain text. Report only that it exists and do not open it. Anything other than `-rw-------` owned by the user should be tightened with `chmod 600 <file>`. Suggest a keychain-backed helper instead, such as `git config --global credential.helper osxkeychain` for Git. Caches that are safe to clear include `npm cache clean --force`, `~/.cache` and `~/Library/Caches`. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
+How to read the output: compare the directories against the installed apps. Each listed file may hold tokens in plain text. Report only that it exists and do not open it. Anything other than `-rw-------` owned by the user should be tightened with `chmod 600 <file>`. Suggest a keychain-backed helper instead, such as `git config --global credential.helper osxkeychain` for Git. Caches such as `~/.cache` and `~/Library/Caches` can be cleared, but only with the user's go-ahead: quit the app first and move its cache folder to the Desktop rather than deleting it. Prefer the tool's own command, such as `npm cache clean --force`, which only removes npm's cache. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
 
 ## Wrap-up
 
-End with a short summary in four parts:
+End with a short summary in five parts:
 
 - what was stopped
-- what was moved to the Desktop, with the `sudo rm -rf` command for later
+- what was moved to the Desktop, and how to put each item back. Tell the user to check the Desktop copies after a few days and delete them in Finder; if a root-owned copy needs `sudo rm -rf`, give the exact full path, never a wildcard or variable
+- how to restore each stopped job, from the labels and plist paths recorded in Round 1
 - what was changed in the network or firewall settings
 - what is left for the user to do: FileVault, certificate decisions, browser extensions, and leftover permissions to remove in System Settings
 
