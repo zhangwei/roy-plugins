@@ -10,10 +10,10 @@ Claude plugin marketplace.
 
 Claude Code:
 
-    claude plugin marketplace add <owner>/<repo>
+    claude plugin marketplace add zhangwei/roy-plugins
     claude plugin install macos-security-cleanup@roy-plugins
 
-Claude desktop / web: Plugins → Add marketplace → `<owner>/<repo>`.
+Claude desktop / web: Plugins → Add marketplace → `zhangwei/roy-plugins`.
 
 ## License
 

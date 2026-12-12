@@ -8,10 +8,10 @@ A round-by-round macOS cleanup and security audit for Claude. It reviews backgro
 
 Claude Code:
 
-    claude plugin marketplace add <owner>/<repo>
+    claude plugin marketplace add zhangwei/roy-plugins
     claude plugin install macos-security-cleanup@roy-plugins
 
-Claude desktop / web: Plugins → Add marketplace → `<owner>/<repo>`.
+Claude desktop / web: Plugins → Add marketplace → `zhangwei/roy-plugins`.
 
 ## Usage / 用法
 
