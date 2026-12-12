@@ -157,8 +157,10 @@ Entries listed by bundle ID, such as `com.jetbrains.*`, cannot be removed by pat
 du -sh ~/Library/Application\ Support/* 2>/dev/null | sort -rh | head -20
 du -sh ~/Library/Containers/* 2>/dev/null | sort -rh | head -15
 du -sh ~/.* 2>/dev/null | sort -rh | head -20
-for f in ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-credentials
-    test -e $f; and stat -f '%Sp %Su %N' $f
+for f in ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-credentials ~/.config/gh/hosts.yml ~/.kube/config ~/.config/gcloud/application_default_credentials.json
+    if test -e "$f"
+        stat -f '%Sp %Su %N' "$f"
+    end
 end
 ```
 
