@@ -21,7 +21,7 @@ Run this audit in rounds. In each round, give the user one block of commands to 
   ```
   If the app is still installed, keep its updater or helper.
 - **Never run a bulk delete script before checking its dry-run output.** If the dry run flags system paths such as `/usr/sbin/cupsd` as missing, the parsing is wrong.
-- **Never print secrets.** Check only whether credential files exist. Never `cat` them, print environment variables, or read keychain items or passwords. If a credential file exists, name it and let the user open it.
+- **Never print secrets.** Check only whether credential files exist. Never `cat` them, print environment variables, or read passwords, private keys or secure notes from the keychain. Listing and exporting certificates is fine. If a credential file exists, name it and let the user open it.
 - Tell the user about anything that needs a person in front of the Mac, such as System Settings toggles or Keychain Access, rather than looking for a workaround.
 
 ## Round 1 — launchd plists & loaded jobs
@@ -46,7 +46,7 @@ How to read the output:
   ```
   Without a plist file behind them, they would also go away on reboot.
 - `print-disabled` only lists override records. They stay after an app is uninstalled. `enabled` there does not mean the job is running. Never treat this list as a cleanup list.
-- To inspect an unknown job, run `plutil -p <plist>` and check `ProgramArguments`, `RunAtLoad` and `KeepAlive`. Find the binary with `ps -p <pid> -o command=` or `pgrep -fl <name>`.
+- To inspect an unknown job, extract only the keys you need: `plutil -extract ProgramArguments json -o - <plist>`, and the same for `RunAtLoad` and `KeepAlive`. Don't print the whole plist, because `EnvironmentVariables` can hold tokens. Find the binary with `ps -p <pid> -o comm=` or `pgrep -l <name>`, which print the executable without its arguments.
 - Two daemons from the same app sharing one socket point to a stale process. Compare `ps -o pid,ppid,lstart -p A,B` and kill the older one.
 
 How to stop a job:
@@ -158,11 +158,11 @@ du -sh ~/Library/Application\ Support/* 2>/dev/null | sort -rh | head -20
 du -sh ~/Library/Containers/* 2>/dev/null | sort -rh | head -15
 du -sh ~/.* 2>/dev/null | sort -rh | head -20
 for f in ~/.netrc ~/.npmrc ~/.aws/credentials ~/.docker/config.json ~/.git-credentials
-    test -e $f; and echo "exists: $f"
+    test -e $f; and stat -f '%Sp %Su %N' $f
 end
 ```
 
-How to read the output: compare the directories against the installed apps. The `exists:` lines are files that may hold tokens in plain text. Report only that they exist and do not open them. Suggest a keychain-backed helper instead, such as `git config --global credential.helper osxkeychain` for Git. Caches that are safe to clear include `npm cache clean --force`, `~/.cache` and `~/Library/Caches`. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
+How to read the output: compare the directories against the installed apps. Each listed file may hold tokens in plain text. Report only that it exists and do not open it. Anything other than `-rw-------` owned by the user should be tightened with `chmod 600 <file>`. Suggest a keychain-backed helper instead, such as `git config --global credential.helper osxkeychain` for Git. Caches that are safe to clear include `npm cache clean --force`, `~/.cache` and `~/Library/Caches`. Agent or app data folders may hold API keys, so ask the user to check before deleting them. Browser extensions cannot be audited from the shell, so ask the user to review them in each browser.
 
 ## Wrap-up
 
