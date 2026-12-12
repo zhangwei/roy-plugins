@@ -12,6 +12,8 @@ You run every command yourself on your Mac and choose what output to paste into 
 
 - your macOS username and home folder paths 你的 macOS 用户名和家目录路径
 - names of installed apps, background jobs, certificates and listening ports 已安装应用、后台任务、证书和监听端口的名称
+- names of configuration profiles, which can reveal your employer or MDM 配置描述文件的名称（可能暴露所在公司或 MDM 信息）
+- app paths in the firewall allow list 防火墙放行列表里的应用路径
 - SSH public-key fingerprints and their comments, which are often email addresses SSH 公钥指纹及其注释（注释常常是邮箱地址）
 - the permissions and owner of credential files such as `~/.netrc`, never their contents `~/.netrc` 等凭据文件的权限和所有者，从不读取内容
 - which apps hold privacy permissions such as Full Disk Access, Accessibility, camera and microphone 哪些应用拥有完全磁盘访问、辅助功能、摄像头、麦克风等隐私权限
