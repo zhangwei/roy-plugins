@@ -22,7 +22,17 @@ Say "clean up my Mac" or "check Mac security" (or 「清理一下 Mac」「检�
 - Move files to the Desktop instead of deleting them; delete after a few days. 不直接删除，先移到桌面。
 - Always dry-run before any bulk change. 批量操作前先只列出、不删除。
 - Steps that need System Settings or Keychain Access are called out for you to do by hand.
-- Never prints secrets: credential files are only checked for existence, never opened. 只检查凭据文件是否存在，不读取内容。
+- Designed not to print secrets: credential files are only checked for existence and permissions, never opened. 设计上不输出机密：只检查凭据文件是否存在及其权限，不读取内容。
+
+## Privacy / 隐私
+
+The plugin collects and sends nothing. See [Privacy](PRIVACY.md) for what the audit reads. 插件不收集、不发送任何数据，详见 [Privacy](PRIVACY.md)。
+
+## Disclaimer / 免责声明
+
+Provided as is, without warranty (see the MIT license). The audit suggests commands that change system settings and use `sudo`; review each one before running it, and you run it at your own risk. Not affiliated with or endorsed by Apple; macOS and Mac are trademarks of Apple Inc.
+
+按原样提供，不作任何担保（见 MIT 许可证）。审计会建议修改系统设置和使用 `sudo` 的命令，请在运行前逐条确认，风险自负。本项目与 Apple 无关联，也未获其认可；macOS 和 Mac 是 Apple Inc. 的商标。
 
 ## License
 
