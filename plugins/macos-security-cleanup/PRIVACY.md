@@ -15,9 +15,9 @@ You run every command yourself on your Mac and choose what output to paste into 
 - SSH public-key fingerprints and their comments, which are often email addresses SSH 公钥指纹及其注释（注释常常是邮箱地址）
 - the permissions and owner of credential files such as `~/.netrc`, never their contents `~/.netrc` 等凭据文件的权限和所有者，从不读取内容
 
-The skill never prints passwords, tokens, private keys, environment variables or keychain secrets.
+The skill is written so that it does not ask you to print passwords, tokens, private keys, environment variables or keychain secrets. Claude can still make mistakes, so read each command before you run it and don't paste output you'd rather keep private.
 
-本技能从不输出密码、token、私钥、环境变量或钥匙串里的机密。
+本技能在设计上不会让你输出密码、token、私钥、环境变量或钥匙串里的机密。但 Claude 仍可能出错，请在运行前看一遍每条命令，不想公开的输出就不要贴。
 
 ## Where it goes / 数据去向
 
