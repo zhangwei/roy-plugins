@@ -1,0 +1,14 @@
+{
+  "name": "roy-plugins",
+  "description": "Roy's Claude plugins",
+  "owner": {
+    "name": "Roy"
+  },
+  "plugins": [
+    {
+      "name": "macos-security-cleanup",
+      "source": "./plugins/macos-security-cleanup",
+      "description": "Round-by-round macOS cleanup and security audit (background items, launchd, privacy permissions, certificates, firewall, leftovers), fish-compatible."
+    }
+  ]
+}

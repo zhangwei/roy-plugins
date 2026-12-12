@@ -1,0 +1,28 @@
+# macos-security-cleanup
+
+A round-by-round macOS cleanup and security audit for Claude. It reviews background items and launchd jobs, other autostart locations, privacy permissions (TCC), root certificates, DNS and FileVault, the firewall allow list, open ports, and leftovers from uninstalled apps. Every command is written to run in the fish shell.
+
+按轮次检查并清理 Mac：后台项与 launchd 任务、其他自启动位置、隐私权限（TCC）、根证书、网络与 FileVault、防火墙放行列表、对外端口、磁盘残留与明文凭据。所有命令都可以直接在 fish 里运行。
+
+## Install
+
+Claude Code:
+
+    claude plugin marketplace add <owner>/<repo>
+    claude plugin install macos-security-cleanup@roy-plugins
+
+Claude desktop / web: Plugins → Add marketplace → `<owner>/<repo>`.
+
+## Usage / 用法
+
+Say "clean up my Mac" or "check Mac security" (or 「清理一下 Mac」「检查 Mac 的安全设置」). Claude gives one block of commands per round; paste the output back and it sorts each finding into keep / clean up / ask you.
+
+## Principles / 原则
+
+- Move files to the Desktop instead of deleting them; delete after a few days. 不直接删除，先移到桌面。
+- Always dry-run before any bulk change. 批量操作前先只列出、不删除。
+- Steps that need System Settings or Keychain Access are called out for you to do by hand.
+
+## License
+
+MIT
