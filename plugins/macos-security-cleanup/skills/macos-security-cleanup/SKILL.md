@@ -9,6 +9,7 @@ Run this audit in rounds. In each round, give the user one block of commands to 
 
 ## Ground rules
 
+- **Don't run the commands yourself.** Give each round's commands to the user to paste into their own terminal, even if you have a shell tool. Never run `sudo` or system-changing commands, and never try to get around a permission prompt.
 - **The user's shell is fish.** Write commands for fish:
   - If any wildcard in a fish command matches nothing, fish aborts the whole command. That includes `ls a* b*` when only one of the patterns matches. Use `ls <dir> | grep -i <pattern>` instead of globs that might not match.
   - fish globs have no `[a-z]` character classes. Use `~/.*` instead.
