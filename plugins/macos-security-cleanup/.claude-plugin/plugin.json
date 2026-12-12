@@ -1,10 +1,12 @@
 {
   "name": "macos-security-cleanup",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Round-by-round macOS cleanup and security audit: background items, launchd jobs, privacy permissions, root certificates, firewall, open ports and uninstalled-app leftovers, with fish-compatible commands.",
   "author": {
     "name": "Roy"
   },
+  "homepage": "https://github.com/zhangwei/roy-plugins/tree/main/plugins/macos-security-cleanup",
+  "repository": "https://github.com/zhangwei/roy-plugins",
   "keywords": [
     "macos",
     "security",
@@ -14,5 +16,6 @@
     "firewall",
     "fish"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
 }
